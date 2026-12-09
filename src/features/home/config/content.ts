@@ -59,3 +59,36 @@ export const contact = {
   action: "Conversar no WhatsApp",
   emailLead: "Prefere e-mail? Escreva para",
 } as const;
+
+export interface CompanyLogo {
+  name: string;
+  src: string;
+  width: number;
+  height: number;
+  /** Altura exibida, em px, para equilibrar o peso visual entre logos de proporções diferentes. */
+  displayHeight: number;
+}
+
+/**
+ * Clientes e experiência (decisão de 08/12/2026):
+ * - `clients`: só quem contratou a ONNE LAB diretamente. Vazio por enquanto; o bloco só aparece com nomes.
+ * - `teamExperience`: empresas onde integrantes da equipe trabalharam. Não são clientes da ONNE LAB.
+ * Logos oficiais, sem alteração (no site aparecem em branco). De fora por decisão: BK Bank, Brasil Bitcoin,
+ * Creditas, Systextil, FretePass e Metroll. Pendentes de logo oficial: Chamleo e Wize Vinhos.
+ */
+export const portfolio = {
+  clientsTitle: "Clientes ONNE LAB",
+  clients: [] as CompanyLogo[],
+  experienceTitle: "Empresas onde a nossa equipe já trabalhou.",
+  experienceNote:
+    "Experiência profissional de integrantes da equipe, antes ou fora da ONNE LAB. Essas empresas não são clientes da ONNE LAB.",
+  teamExperience: [
+    { name: "Renner", src: "/experiencia/renner.svg", width: 168, height: 50, displayHeight: 30 },
+    { name: "RD Saúde (Raia e Drogasil)", src: "/experiencia/rd-saude.svg", width: 500, height: 94, displayHeight: 24 },
+    { name: "Riachuelo", src: "/experiencia/riachuelo.svg", width: 500, height: 77, displayHeight: 22 },
+    { name: "ExitLag", src: "/experiencia/exitlag.svg", width: 128, height: 30, displayHeight: 26 },
+    { name: "Sem Parar", src: "/experiencia/sem-parar.svg", width: 80, height: 67, displayHeight: 44 },
+    { name: "Fido", src: "/experiencia/fido.png", width: 152, height: 56, displayHeight: 30 },
+    { name: "Medaclic", src: "/experiencia/medaclic.svg", width: 305, height: 60, displayHeight: 26 },
+  ] as CompanyLogo[],
+} as const;

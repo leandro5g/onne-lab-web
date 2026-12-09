@@ -105,7 +105,7 @@ test.describe("sem JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("todo o conteúdo e os links continuam lá", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(4);
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(5);
     await expect(page.locator(".landing-bar p")).toBeVisible();
     await expect(page.locator("[data-step]").first().locator("h3")).toHaveCSS("opacity", "1");
     await expect(page.getByRole("link", { name: "Conversar no WhatsApp" }).first()).toHaveAttribute("href", WHATSAPP);
@@ -153,3 +153,20 @@ for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test("experiência da equipe: logos oficiais e aviso de que não são clientes", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#experiencia");
+  await expect(section.getByRole("heading", { level: 2 })).toHaveText("Empresas onde a nossa equipe já trabalhou.");
+  await expect(section).toContainText("Essas empresas não são clientes da ONNE LAB.");
+  const logos = section.getByRole("img");
+  await expect(logos).toHaveCount(7);
+  for (const name of ["Renner", "RD Saúde (Raia e Drogasil)", "Riachuelo", "ExitLag", "Sem Parar", "Fido", "Medaclic"]) {
+    await expect(section.getByRole("img", { name, exact: true })).toBeVisible();
+  }
+  // Sem contratação direta ainda: o bloco de clientes não aparece.
+  await expect(page.getByRole("heading", { name: "Clientes ONNE LAB" })).toHaveCount(0);
+  for (const absent of ["Creditas", "Systextil", "BK Bank", "Brasil Bitcoin", "FretePass", "Metroll"]) {
+    await expect(page.locator("body")).not.toContainText(absent);
+  }
+});

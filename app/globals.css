@@ -370,3 +370,10 @@
     --header-height: 56px;
   }
 }
+
+@layer components {
+  /* Logos de terceiros em branco, sem mexer no desenho: só a cor vira a do texto. */
+  .logo-mono {
+    filter: brightness(0) invert(1);
+  }
+}

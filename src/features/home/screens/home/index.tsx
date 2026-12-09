@@ -2,6 +2,7 @@ import { SiteFooter } from "@/shared/components/site-footer";
 import { SiteHeader } from "@/shared/components/site-header";
 
 import { CompanySection } from "./components/company-section";
+import { PortfolioSection } from "./components/portfolio-section";
 import { ContactSection } from "./components/contact-section";
 import { HeroSection } from "./components/hero-section";
 import { ProcessSection } from "./components/process-section";
@@ -23,6 +24,7 @@ export function HomeScreen() {
         <ServicesSection />
         <ProcessSection />
         <CompanySection />
+        <PortfolioSection />
         <ContactSection />
       </main>
       <SiteFooter />
