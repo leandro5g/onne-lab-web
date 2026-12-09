@@ -1,5 +1,4 @@
 import { ActionLink } from "@/shared/components/ui/action-link";
-import { SiteHeader } from "@/shared/components/site-header";
 import { site } from "@/shared/config/site";
 
 import { hero } from "@/features/home/config/content";
@@ -9,13 +8,12 @@ import { PauseButton } from "./pause-button";
 /** Primeira tela: título, uma frase, uma ação e a fita. */
 export function HeroSection() {
   return (
-    <div data-first-screen className="relative z-1 flex min-h-svh flex-col overflow-hidden">
-      <SiteHeader />
+    <div data-first-screen className="relative z-1 flex min-h-svh flex-col overflow-hidden pt-(--header-height)">
       <div className="flex flex-1 flex-col justify-center px-(--margin) pb-[clamp(84px,14vh,132px)] max-md:justify-start max-md:pt-11 max-md:pb-0">
-        <h1 className="relative z-1 max-w-[13em] text-[clamp(33px,4.7vw,68px)] leading-[1.06] font-semibold tracking-[-0.035em] text-balance max-md:max-w-none max-md:text-[clamp(28px,8.4vw,33px)]">
+        <h1 className="relative z-1 max-w-[13em] text-display font-semibold text-balance max-md:max-w-none max-md:text-display-sm">
           {hero.title}
         </h1>
-        <p className="relative z-1 mt-6.5 max-w-[44ch] text-[clamp(17px,1.4vw,20px)] leading-normal text-muted-foreground max-md:mt-4.5 max-md:text-[17px]">
+        <p className="relative z-1 mt-6.5 max-w-[44ch] text-lead text-muted-foreground max-md:mt-4.5 max-md:text-body">
           {hero.lead}
         </p>
         <div className="relative z-1 mt-9.5 max-md:mt-7">

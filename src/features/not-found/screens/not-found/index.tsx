@@ -7,11 +7,14 @@ import { site } from "@/shared/config/site";
 export function NotFoundScreen() {
   return (
     <>
-      <main className="relative flex min-h-svh flex-col overflow-hidden">
-        <SiteHeader />
+      <a href="#conteudo" className="sr-only z-10 bg-foreground px-4 py-3 text-background focus:not-sr-only focus:absolute focus:top-3 focus:left-3">
+        Pular para o conteúdo
+      </a>
+      <SiteHeader />
+      <main id="conteudo" tabIndex={-1} className="relative flex min-h-svh flex-col overflow-hidden pt-(--header-height) outline-none">
         <div className="relative z-1 flex flex-1 flex-col justify-center px-(--margin) pb-24">
           <p className="text-lg text-muted-foreground">Erro 404</p>
-          <h1 className="mt-4 max-w-[14em] text-[clamp(30px,4.2vw,60px)] leading-[1.08] font-semibold tracking-[-0.035em] text-balance">
+          <h1 className="mt-4 max-w-[14em] text-display font-semibold text-balance max-md:text-display-sm">
             Esta página não existe, ou mudou de lugar.
           </h1>
           <div className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">

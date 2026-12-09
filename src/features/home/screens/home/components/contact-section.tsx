@@ -15,7 +15,7 @@ export function ContactSection() {
       <div data-landing className="mt-16 ml-(--margin)">
         <i className="landing-rule" aria-hidden="true" />
         <div className="landing-bar my-5 flex min-h-[clamp(76px,10vh,92px)] items-center justify-between gap-8 py-0 pr-(--margin) pl-18 max-[1100px]:flex-col max-[1100px]:items-start max-[1100px]:justify-center max-[1100px]:gap-3.5 max-[1100px]:p-5 max-[1100px]:pl-10">
-          <p className="text-[clamp(17px,1.6vw,22px)] leading-tight font-semibold tracking-[-0.012em] text-primary-foreground">
+          <p className="text-bar font-semibold text-primary-foreground">
             {contact.bar}
           </p>
           <ActionLink variant="light" href={site.contact.whatsappUrl}>

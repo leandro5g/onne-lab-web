@@ -8,5 +8,5 @@ export default defineConfig({
       "@/features": fileURLToPath(new URL("./src/features", import.meta.url)),
     },
   },
-  test: { environment: "node", include: ["src/**/*.spec.ts"] },
+  test: { environment: "node", include: ["src/**/*.spec.{ts,tsx}"] },
 });

@@ -10,6 +10,7 @@ Next.js 16: as APIs mudam entre versões. Antes de mexer em configuração, meta
 6. Rotas em pt-BR, código em inglês.
 
 Específico deste site:
+- Exceção ao padrão: `src/shared/config/site.ts` guarda os dados públicos (contatos, links). Não é lib nem componente.
 - Exportação estática (`output: "export"`). Não use recurso que precise de servidor.
 - Todo conteúdo precisa estar visível sem JavaScript; estados animados só valem sob `:root[data-motion]`.
 - Movimento só com `transform`/`opacity`, sempre com versão para `prefers-reduced-motion`.

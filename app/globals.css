@@ -26,6 +26,8 @@
   --ring: var(--lavender);
 
   --margin: clamp(20px, 4.5vw, 64px);
+  /* altura do topo (respiro + logo); o topo fica sobre a primeira tela */
+  --header-height: 78px;
   --line-x: 60vw;
 }
 
@@ -42,6 +44,27 @@
   --font-sans: var(--font-sora), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Curvas definidas no prompt: entrada e movimento na tela. */
+  /* Escala tipográfica do site. */
+  --text-display: clamp(33px, 4.7vw, 68px);
+  --text-display--line-height: 1.06;
+  --text-display--letter-spacing: -0.035em;
+  --text-display-sm: clamp(28px, 8.4vw, 33px);
+  --text-display-sm--line-height: 1.06;
+  --text-display-sm--letter-spacing: -0.035em;
+  --text-title: clamp(28px, 3.3vw, 46px);
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.03em;
+  --text-lead: clamp(17px, 1.4vw, 20px);
+  --text-lead--line-height: 1.5;
+  --text-bar: clamp(17px, 1.6vw, 22px);
+  --text-bar--line-height: 1.25;
+  --text-bar--letter-spacing: -0.012em;
+  --text-item: 21px;
+  --text-item--letter-spacing: -0.015em;
+  --text-step: 19px;
+  --text-body: 17px;
+  --text-body--line-height: 1.5;
+
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
@@ -191,10 +214,30 @@
     stroke-width: 4;
   }
   .page-thread .thread-runner {
+    display: none;
     fill: none;
     stroke: var(--lavender);
     stroke-width: 4;
     stroke-linecap: round;
+    stroke-dasharray: 34px calc(var(--thread-length, 0) * 1px + 34px);
+  }
+  /* Um traço claro percorre o fio devagar. Duração e comprimento vêm do hook (proporcionais ao fio). */
+  @media (prefers-reduced-motion: no-preference) {
+    .page-thread .thread-runner {
+      display: inline;
+      animation: thread-runner var(--runner-duration, 0s) linear infinite;
+    }
+    :root[data-paused] .page-thread .thread-runner {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes thread-runner {
+    from {
+      stroke-dashoffset: 34px;
+    }
+    to {
+      stroke-dashoffset: calc(var(--thread-length, 0) * -1px);
+    }
   }
 
   /* ---------- Como trabalhamos: as paradas ---------- */
@@ -318,10 +361,12 @@
     }
   }
   .section-title {
-    font-size: clamp(28px, 3.3vw, 46px);
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
+    @apply text-title font-semibold text-balance;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header-height: 56px;
   }
 }

@@ -11,8 +11,8 @@ export function ServicesSection() {
         <ul className="mt-14">
           {services.items.map((item) => (
             <li key={item.name} className="border-t border-border pt-6.5 pb-7">
-              <h3 className="text-[21px] font-semibold tracking-[-0.015em]">{item.name}</h3>
-              <p className="mt-2 text-[17px] leading-normal text-muted-foreground">
+              <h3 className="text-item font-semibold">{item.name}</h3>
+              <p className="mt-2 text-body text-muted-foreground">
                 {item.problem} {item.delivery}
               </p>
             </li>

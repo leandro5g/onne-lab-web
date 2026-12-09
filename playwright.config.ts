@@ -7,7 +7,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: "list",
   use: { baseURL: "http://localhost:3100" },
-  webServer: { command: "PORT=3100 node scripts/servidor-local.mjs", url: "http://localhost:3100", reuseExistingServer: false },
+  webServer: { command: "PORT=3100 node scripts/local-server.mjs", url: "http://localhost:3100", reuseExistingServer: false },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },

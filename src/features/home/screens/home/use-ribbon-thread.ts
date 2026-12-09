@@ -2,16 +2,16 @@
 
 import { useEffect, useRef } from "react";
 
-import { buildThread, drawnUntil, litSteps, THREAD_MIN_WIDTH } from "./model";
+import { buildThread, drawnUntil, litSteps, THREAD_MIN_WIDTH, threadLineX, type RibbonBox } from "./model";
 
 /** Velocidade do traço claro que percorre o fio, em px por segundo. */
 const RUNNER_SPEED = 120;
-const RUNNER_LENGTH = 34;
 
 /**
  * ViewModel do momento principal: mede a primeira tela, desenha o fio no SVG,
  * revela o fio com a rolagem, acende as paradas e abre a barra do contato.
  * O conteúdo já vem visível no HTML; este hook só liga os estados animados (data-motion).
+ * O traço que percorre o fio é animado em CSS, então a pausa vale para ele sem código aqui.
  */
 export function useRibbonThread() {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -37,7 +37,6 @@ export function useRibbonThread() {
     let landingY = Number.POSITIVE_INFINITY;
     let docHeight = 0;
     let hasThread = false;
-    let runnerAnimation: Animation | null = null;
 
     root.setAttribute("data-motion", "");
 
@@ -51,25 +50,23 @@ export function useRibbonThread() {
     function measure() {
       hasThread = innerWidth > THREAD_MIN_WIDTH;
       root.toggleAttribute("data-thread", hasThread);
-      runnerAnimation?.cancel();
-      runnerAnimation = null;
       let landingX: number | null = null;
 
       if (hasThread) {
+        const box: RibbonBox = {
+          screenHeight: screen!.offsetHeight,
+          left: ribbon!.offsetLeft,
+          top: ribbon!.offsetTop,
+          width: ribbon!.offsetWidth,
+          height: ribbon!.offsetHeight,
+        };
+        // 1. A posição da descida muda a largura das colunas; aplica antes de medir o resto.
+        landingX = threadLineX(box, innerWidth);
+        root.style.setProperty("--line-x", `${landingX}px`);
         svg!.style.height = "0px";
+        // 2. Com o layout já refeito, mede onde a barra ficou e desenha até ela.
+        const geometry = buildThread(box, innerWidth, docY(landing!) + 1);
         const width = root.clientWidth;
-        const geometry = buildThread(
-          {
-            screenHeight: screen!.offsetHeight,
-            left: ribbon!.offsetLeft,
-            top: ribbon!.offsetTop,
-            width: ribbon!.offsetWidth,
-            height: ribbon!.offsetHeight,
-          },
-          innerWidth,
-          docY(landing!) + 1,
-        );
-        root.style.setProperty("--line-x", `${geometry.lineX}px`);
         docHeight = root.scrollHeight;
         svg!.setAttribute("width", String(width));
         svg!.setAttribute("height", String(docHeight));
@@ -79,18 +76,9 @@ export function useRibbonThread() {
         wedge!.setAttribute("d", geometry.wedgePath);
         line!.setAttribute("d", geometry.linePath);
         runner!.setAttribute("d", geometry.linePath);
-
         const length = line!.getTotalLength();
-        runner!.style.strokeDasharray = `${RUNNER_LENGTH} ${length + RUNNER_LENGTH}`;
-        runner!.style.display = reduced.matches ? "none" : "";
-        if (!reduced.matches) {
-          runnerAnimation = runner!.animate([{ strokeDashoffset: RUNNER_LENGTH }, { strokeDashoffset: -length }], {
-            duration: (length / RUNNER_SPEED) * 1000,
-            iterations: Number.POSITIVE_INFINITY,
-          });
-          if (root.hasAttribute("data-paused")) runnerAnimation.pause();
-        }
-        landingX = geometry.lineX;
+        runner!.style.setProperty("--thread-length", String(length));
+        runner!.style.setProperty("--runner-duration", `${Math.round((length / RUNNER_SPEED) * 1000)}ms`);
       } else {
         root.style.removeProperty("--line-x");
       }
@@ -104,26 +92,21 @@ export function useRibbonThread() {
 
     let frame = 0;
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(() => {
-        frame = 0;
-        update();
-      });
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          update();
+        });
     };
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     const onResize = () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(measure, 120);
     };
-    const pauseObserver = new MutationObserver(() => {
-      if (!runnerAnimation) return;
-      if (root.hasAttribute("data-paused")) runnerAnimation.pause();
-      else runnerAnimation.play();
-    });
 
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onResize);
     reduced.addEventListener("change", measure);
-    pauseObserver.observe(root, { attributes: true, attributeFilter: ["data-paused"] });
     let alive = true;
     document.fonts.ready.then(() => {
       if (alive) measure();
@@ -135,12 +118,11 @@ export function useRibbonThread() {
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onResize);
       reduced.removeEventListener("change", measure);
-      pauseObserver.disconnect();
       cancelAnimationFrame(frame);
       clearTimeout(resizeTimer);
-      runnerAnimation?.cancel();
       root.removeAttribute("data-motion");
       root.removeAttribute("data-thread");
+      root.style.removeProperty("--line-x");
     };
   }, []);
 

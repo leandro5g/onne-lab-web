@@ -1,17 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useMotionPause } from "../use-motion-pause";
 
 /** Pausa o movimento contínuo (dobra da fita e traço do fio). Só aparece com JavaScript e sem movimento reduzido. */
 export function PauseButton() {
-  const [paused, setPaused] = useState(false);
-
-  function toggle() {
-    const next = !paused;
-    document.documentElement.toggleAttribute("data-paused", next);
-    setPaused(next);
-  }
-
+  const { paused, toggle } = useMotionPause();
   return (
     <button
       type="button"

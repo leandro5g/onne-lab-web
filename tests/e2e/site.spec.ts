@@ -44,6 +44,34 @@ test("o link para pular ao conteúdo é o primeiro foco do teclado", async ({ pa
   await expect(page.getByRole("link", { name: "Pular para o conteúdo" })).toBeFocused();
 });
 
+test("pular ao conteúdo leva direto ao botão principal, sem passar pelo menu", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "O Safari só move o foco por links com Option+Tab.");
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Conversar no WhatsApp" }).first()).toBeFocused();
+  await expect(page.getByRole("banner")).toHaveCount(1);
+  await expect(page.locator("main header")).toHaveCount(0);
+});
+
+test("o fio termina na barra do contato depois de redimensionar a janela", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Geometria conferida no Chromium.");
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.goto("/");
+  for (const width of [1200, 1500, 1150]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.waitForTimeout(400);
+    const gap = await page.evaluate(() => {
+      const d = document.querySelector("[data-line]")!.getAttribute("d")!;
+      const end = Number(d.split(" V ")[1]);
+      const bar = document.querySelector("[data-landing]")!.getBoundingClientRect().top + scrollY;
+      return Math.abs(end - bar);
+    });
+    expect(gap, `largura ${width}`).toBeLessThanOrEqual(2);
+  }
+});
+
 test("a rolagem acende as paradas e abre a barra do contato", async ({ page }) => {
   await page.goto("/");
   const steps = page.locator("[data-step]");

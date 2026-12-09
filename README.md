@@ -33,7 +33,7 @@ src/features/home/
   screens/home/           seções; model.ts (geometria pura) e use-ribbon-thread.ts (animação do fio)
 public/marca/             SVGs aprovados da logo, sem alteração
 scripts/csp.mjs           escreve a CSP com hashes depois do build
-scripts/gerar-imagens.mjs gera ícones, imagem de compartilhamento e foto a partir dos SVGs
+scripts/generate-images.mjs gera ícones, imagem de compartilhamento e foto a partir dos SVGs
 vercel.json               cabeçalhos de segurança
 ```
 

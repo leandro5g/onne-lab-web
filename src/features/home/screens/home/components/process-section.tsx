@@ -17,7 +17,7 @@ export function ProcessSection() {
       <ol className="steps relative pt-3 max-[1100px]:mt-12 max-[1100px]:pt-0">
         {process.steps.map((step, index) => (
           <li key={step.name} data-step className="min-h-33 pl-10 max-[1100px]:min-h-0 max-[1100px]:pb-9">
-            <h3 className="text-[19px] font-semibold">
+            <h3 className="text-step font-semibold">
               {index + 1}. {step.name}
             </h3>
             <p className="mt-2 max-w-[32ch] text-base leading-normal text-muted-foreground">{step.text}</p>

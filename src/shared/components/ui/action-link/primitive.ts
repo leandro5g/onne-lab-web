@@ -13,7 +13,7 @@ export const actionLinkVariants = cva(
   {
     variants: {
       variant: {
-        ribbon: "action-ribbon ml-3 px-8.5 text-[17px] text-primary-foreground max-sm:px-6.5 max-sm:text-base",
+        ribbon: "action-ribbon ml-3 px-8.5 text-body text-primary-foreground max-sm:px-6.5 max-sm:text-base",
         light: "bg-foreground px-6.5 text-base text-background",
       },
     },

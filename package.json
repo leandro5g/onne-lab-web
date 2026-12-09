@@ -8,12 +8,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/csp.mjs",
-    "start": "node scripts/servidor-local.mjs",
+    "start": "node scripts/local-server.mjs",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "assets": "node scripts/gerar-imagens.mjs"
+    "assets": "node scripts/generate-images.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

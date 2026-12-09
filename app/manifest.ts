@@ -12,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "pt-BR",
     start_url: "/",
     display: "browser",
-    background_color: "#09050f",
-    theme_color: "#09050f",
+    background_color: site.themeColor,
+    theme_color: site.themeColor,
     icons: [
       { src: "/icon.svg", type: "image/svg+xml", sizes: "any" },
       { src: "/icone-192.png", type: "image/png", sizes: "192x192" },

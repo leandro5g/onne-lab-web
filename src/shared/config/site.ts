@@ -19,6 +19,8 @@ export const site = {
   },
   instagram: { handle: "@onnelab.tech", url: "https://www.instagram.com/onnelab.tech/" },
   founder: { name: "Paulo Leandro", yearsOfExperience: 10 },
+  /** Deep Black da paleta: cor do navegador e do manifest (o CSS usa o token --deep-black). */
+  themeColor: "#09050f",
 } as const;
 
 export const navigation = [

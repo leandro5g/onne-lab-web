@@ -3,17 +3,17 @@ import Link from "next/link";
 
 import { navigation, site } from "@/shared/config/site";
 
-/** Topo: logo horizontal e menu de quatro itens. No celular, "Menu" leva à lista do rodapé (funciona sem JavaScript). */
+/** Topo: fica fora do <main> e sobre a primeira tela. Logo horizontal e menu de quatro itens. No celular, "Menu" leva à lista do rodapé (funciona sem JavaScript). */
 export function SiteHeader() {
   return (
-    <header className="relative z-2 flex items-center justify-between px-(--margin) pt-6.5 max-md:pt-4">
+    <header className="absolute inset-x-0 top-0 z-3 flex items-center justify-between px-(--margin) pt-6.5 max-md:pt-4">
       <Link href="/" prefetch={false} aria-label={`${site.name}, início`} className="-ml-1.5 block">
         <Image
           src="/marca/onne-lab_horizontal_fundo-escuro_v1.svg"
           alt=""
           width={195}
           height={52}
-          priority
+          preload
           className="h-13 w-auto max-md:h-10"
         />
       </Link>
