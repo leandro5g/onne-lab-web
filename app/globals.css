@@ -1,61 +1,327 @@
 @import "tailwindcss";
 
+/*
+  Paleta do briefing da ONNE LAB. Os componentes consomem só os tokens semânticos.
+  --primary é o roxo do site (#6E09E6, escolhido em 01/12/2026); o roxo da logo (#8B14FD) vive só nos SVGs.
+  Contrastes (WCAG): foreground/background 18,2:1 · muted-foreground/background 8,2:1 ·
+  primary-foreground/primary 6,7:1 · background/foreground 18,2:1 · primary/background 2,7:1 (só decoração).
+*/
 :root {
-  --primary: #8f4bff;
-  --primary-strong: #a970ff;
-  --secondary: #5da8ff;
+  color-scheme: dark;
+
+  --deep-black: #09050f;
+  --deep-purple: #180b29;
+  --dark-purple: #29103f;
+  --site-violet: #6e09e6;
+  --lavender: #b69ad5;
+  --off-white: #f5f2f7;
+
+  --background: var(--deep-black);
+  --foreground: var(--off-white);
+  --surface: var(--deep-purple);
+  --muted-foreground: var(--lavender);
+  --primary: var(--site-violet);
+  --primary-foreground: var(--off-white);
+  --border: var(--dark-purple);
+  --ring: var(--lavender);
+
+  --margin: clamp(20px, 4.5vw, 64px);
+  --line-x: 60vw;
 }
 
-html {
-  scroll-behavior: smooth;
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-sora), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Curvas definidas no prompt: entrada e movimento na tela. */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-body {
-  overflow-x: hidden;
-  background: #07070d;
-  color: #f5f7ff;
-  font-family: "Inter", "Segoe UI", "Helvetica Neue", sans-serif;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+  [id] {
+    scroll-margin-top: 24px;
+  }
 }
 
-::selection {
-  background: rgba(143, 75, 255, 0.35);
-  color: #fff;
+@layer components {
+  /* Link do menu: sublinhado só em aparelho com mouse; nada depende dele. */
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link {
+      text-decoration-line: underline;
+      text-decoration-color: transparent;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 6px;
+      transition: text-decoration-color 160ms var(--ease-out-strong);
+    }
+    .nav-link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* Botão inclinado na inclinação da fita (30°). */
+  .action-ribbon {
+    isolation: isolate;
+  }
+  .action-ribbon::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--primary);
+    border-radius: 9px;
+    transform: skewX(-30deg);
+  }
+
+  /* ---------- Primeira tela: a fita ---------- */
+  .ribbon-area {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .ribbon {
+    position: absolute;
+    top: -20%;
+    left: 84.6%;
+    height: 140%;
+    width: clamp(64px, 9.2vw, 132px);
+    overflow: hidden;
+    background: var(--primary);
+    transform: skewX(-30deg);
+  }
+  /* Um trecho mais escuro desce devagar pela fita: a dobra. */
+  .ribbon-fold {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 200%;
+    background: linear-gradient(
+        180deg,
+        transparent 0 40%,
+        color-mix(in srgb, var(--deep-black) 42%, transparent) 40%,
+        transparent 64% 100%
+      )
+      repeat-y;
+    background-size: 100% 50%;
+    will-change: transform;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ribbon {
+      animation: ribbon-rise 1300ms var(--ease-out-strong) both;
+    }
+    .ribbon-fold {
+      animation: ribbon-fold 44s linear infinite;
+    }
+    :root[data-paused] .ribbon-fold {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes ribbon-rise {
+    from {
+      transform: skewX(-30deg) translateY(104%);
+    }
+  }
+  @keyframes ribbon-fold {
+    from {
+      transform: translateY(-50%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  /* O botão de pausa só aparece quando o JavaScript está ativo e há movimento. */
+  .pause-button {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-motion] .pause-button {
+      display: inline-flex;
+    }
+  }
+
+  /* ---------- O fio: a fita continua pela página (só acima de 1100 px) ---------- */
+  .page-thread {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    display: none;
+    pointer-events: none;
+  }
+  :root[data-thread] .page-thread {
+    display: block;
+  }
+  .page-thread .thread-wedge {
+    fill: var(--primary);
+  }
+  .page-thread .thread-line {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 4;
+  }
+  .page-thread .thread-runner {
+    fill: none;
+    stroke: var(--lavender);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  /* ---------- Como trabalhamos: as paradas ---------- */
+  .steps > li {
+    position: relative;
+  }
+  .steps > li::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: -9px;
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--foreground);
+    border-radius: 50%;
+    background: var(--background);
+  }
+  @media (max-width: 1100px) {
+    .steps::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      bottom: 40px;
+      left: 7px;
+      width: 4px;
+      background: var(--primary);
+    }
+    .steps > li::before {
+      left: 0;
+      z-index: 1;
+    }
+  }
+
+  /* ---------- Contato: a barra roxa onde o fio pousa ---------- */
+  .landing-bar {
+    position: relative;
+    isolation: isolate;
+  }
+  .landing-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--primary);
+    /* a ponta esquerda é cortada na inclinação da fita */
+    clip-path: polygon(52px 0, 100% 0, 100% 100%, 0 100%);
+    transform-origin: var(--landing-x, 0) 50%;
+  }
+  @media (max-width: 1100px) {
+    .landing-bar::before {
+      clip-path: polygon(26px 0, 100% 0, 100% 100%, 0 100%);
+    }
+  }
+  .landing-rule {
+    display: block;
+    height: 2px;
+    background: var(--border);
+    transform-origin: var(--landing-x, 0) 50%;
+  }
+
+  /*
+    Estados animados. Só valem com JavaScript ativo (data-motion, posto pelo componente do fio)
+    e sem pedido de movimento reduzido. Sem isso, tudo aparece aceso e aberto.
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-motion] .steps > li::before {
+      border-color: var(--border);
+      transform: scale(0.75);
+      transition:
+        border-color 300ms var(--ease-out-strong),
+        transform 420ms var(--ease-out-strong);
+    }
+    :root[data-motion] .steps > li[data-lit]::before {
+      border-color: var(--foreground);
+      transform: none;
+    }
+
+    :root[data-motion] .landing-bar::before {
+      transform: scaleX(0);
+      transition: transform 1000ms var(--ease-in-out-strong);
+    }
+    :root[data-motion] .landing-bar > * {
+      opacity: 0;
+      transform: translateY(8px);
+      transition:
+        opacity 500ms var(--ease-out-strong) 700ms,
+        transform 500ms var(--ease-out-strong) 700ms;
+    }
+    :root[data-motion] .landing-rule {
+      transform: scaleX(0);
+      transition: transform 900ms var(--ease-in-out-strong) 150ms;
+    }
+    :root[data-motion] [data-landed] .landing-bar::before,
+    :root[data-motion] [data-landed] .landing-rule {
+      transform: none;
+    }
+    :root[data-motion] [data-landed] .landing-bar > * {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
-::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: #0a0a12; }
-::-webkit-scrollbar-thumb {
-  background: rgba(143, 75, 255, 0.45);
-  border-radius: 999px;
-}
-
-.glass {
-  background: linear-gradient(170deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
-  border: 1px solid rgba(255,255,255,0.11);
-  backdrop-filter: blur(12px);
-}
-
-.glow-border {
-  position: relative;
-  overflow: hidden;
-}
-
-.glow-border::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  pointer-events: none;
-  border: 1px solid transparent;
-  background: linear-gradient(130deg, rgba(143,75,255,0.5), rgba(93,168,255,0.25)) border-box;
-  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: destination-out;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 360ms;
-}
-
-.glow-border:hover::after {
-  opacity: 1;
+@layer components {
+  .section {
+    position: relative;
+    z-index: 1;
+    padding: clamp(120px, 20vh, 200px) var(--margin) 0;
+  }
+  @media (max-width: 760px) {
+    .section {
+      padding-top: 96px;
+    }
+  }
+  .column {
+    max-width: min(640px, calc(var(--line-x) - var(--margin) - 72px));
+  }
+  @media (max-width: 1100px) {
+    .column {
+      max-width: 640px;
+    }
+  }
+  .section-title {
+    font-size: clamp(28px, 3.3vw, 46px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
 }

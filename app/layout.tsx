@@ -1,25 +1,45 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+
+import { site } from "@/shared/config/site";
+
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// Sora (SIL Open Font License 1.1), servida pelo próprio site.
+const sora = localFont({
+  src: "./fonts/sora-latin-wght-normal.woff2",
+  variable: "--font-sora",
+  weight: "100 800",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "ONNE LAB | Software, Mobile e Inovação",
-  description:
-    "ONNE LAB: empresa de tecnologia especializada em desenvolvimento mobile, web, APIs e produtos digitais escaláveis, fundada sobre mais de 8 anos de experiência prática no mercado.",
-  keywords: ["desenvolvimento mobile", "react native", "nextjs", "software house", "MVP", "API", "produtos digitais"],
+  metadataBase: new URL(site.url),
+  title: { default: site.title, template: `%s | ${site.name}` },
+  description: site.description,
+  applicationName: site.name,
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "ONNE LAB | Software, Mobile e Inovação",
-    description: "Transformamos ideias em produtos digitais escaláveis.",
     type: "website",
+    locale: "pt_BR",
+    url: "/",
+    siteName: site.name,
+    title: site.title,
+    description: site.description,
   },
+  twitter: { card: "summary_large_image", title: site.title, description: site.description },
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export const viewport: Viewport = {
+  themeColor: "#09050f",
+  colorScheme: "dark",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className={inter.variable}>
-      <body className="antialiased min-h-screen">{children}</body>
+    <html lang="pt-BR" className={sora.variable}>
+      <body>{children}</body>
     </html>
   );
 }

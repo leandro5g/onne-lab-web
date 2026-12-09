@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# testes de ponta a ponta
+/playwright-report/
+/test-results/
+
+# documentos internos (ficam fora do repositório público)
+PRODUCT.md
+.impeccable/

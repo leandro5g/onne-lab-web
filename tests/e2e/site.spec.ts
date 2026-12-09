@@ -1,0 +1,127 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const WHATSAPP = /^https:\/\/wa\.me\/5516993983255\?text=/;
+
+function collectProblems(page: Page) {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.push(message.text());
+  });
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("requestfailed", (request) => problems.push(`falhou: ${request.url()} ${request.failure()?.errorText} ${request.resourceType()}`));
+  return problems;
+}
+
+test("a página inicial abre sem erro de console nem violação de CSP", async ({ page }) => {
+  const problems = collectProblems(page);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Transformamos ideias em soluções digitais.");
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(500);
+  expect(problems).toEqual([]);
+});
+
+test("as seções e os contatos estão no lugar", async ({ page }) => {
+  await page.goto("/");
+  for (const id of ["servicos", "como-trabalhamos", "empresa", "contato", "menu"]) {
+    await expect(page.locator(`#${id}`)).toHaveCount(1);
+  }
+  const whatsapp = page.getByRole("link", { name: "Conversar no WhatsApp" });
+  await expect(whatsapp).toHaveCount(2);
+  for (const link of await whatsapp.all()) await expect(link).toHaveAttribute("href", WHATSAPP);
+  await expect(page.getByRole("link", { name: "leandromoraes.developer@gmail.com" }).first()).toHaveAttribute(
+    "href",
+    "mailto:leandromoraes.developer@gmail.com",
+  );
+  await expect(page.getByRole("link", { name: /Instagram/ })).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(page.locator("ol li")).toHaveCount(5);
+});
+
+test("o link para pular ao conteúdo é o primeiro foco do teclado", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "O Safari só move o foco por links com Option+Tab.");
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Pular para o conteúdo" })).toBeFocused();
+});
+
+test("a rolagem acende as paradas e abre a barra do contato", async ({ page }) => {
+  await page.goto("/");
+  const steps = page.locator("[data-step]");
+  await expect(steps.first()).not.toHaveAttribute("data-lit");
+  await page.locator("#contato").scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect(steps.last()).toHaveAttribute("data-lit", "");
+  await expect(page.locator("[data-landing]")).toHaveAttribute("data-landed", "");
+});
+
+test("o botão de pausa para e retoma o movimento", async ({ page }) => {
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Pausar animação" });
+  await button.click();
+  await expect(page.locator("html")).toHaveAttribute("data-paused", "");
+  await page.getByRole("button", { name: "Retomar animação" }).click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-paused");
+});
+
+test.describe("com movimento reduzido", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("tudo aparece aceso e parado, sem botão de pausa", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Pausar animação" })).toBeHidden();
+    await expect(page.locator("[data-step]").last().locator("h3")).toHaveCSS("opacity", "1");
+    await expect(page.locator(".landing-bar p")).toHaveCSS("opacity", "1");
+  });
+});
+
+test.describe("sem JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("todo o conteúdo e os links continuam lá", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(4);
+    await expect(page.locator(".landing-bar p")).toBeVisible();
+    await expect(page.locator("[data-step]").first().locator("h3")).toHaveCSS("opacity", "1");
+    await expect(page.getByRole("link", { name: "Conversar no WhatsApp" }).first()).toHaveAttribute("href", WHATSAPP);
+  });
+});
+
+test("endereço inexistente responde 404 com a página da marca", async ({ page }) => {
+  const response = await page.goto("/pagina-que-nao-existe");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Esta página não existe, ou mudou de lugar.");
+  await page.getByRole("link", { name: "Voltar para o início" }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("cabeçalhos de segurança e CSP", async ({ request, page }) => {
+  for (const path of ["/", "/pagina-que-nao-existe", "/marca/onne-lab_horizontal_fundo-escuro_v1.svg"]) {
+    const headers = (await request.get(path)).headers();
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+    expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(headers["x-powered-by"]).toBeUndefined();
+  }
+  await page.goto("/");
+  const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
+  expect(csp).toContain("default-src 'self'");
+  expect(csp).not.toContain("unsafe-inline");
+  expect(csp).not.toContain("unsafe-eval");
+});
+
+test("arquivos de SEO e compartilhamento", async ({ request, page }) => {
+  for (const path of ["/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/favicon.ico", "/icon.svg", "/apple-icon.png", "/opengraph-image.png"]) {
+    expect((await request.get(path)).status(), path).toBe(200);
+  }
+  await page.goto("/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://onne-lab.com");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /opengraph-image\.png/);
+});
+
+for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
+  test(`sem estouro lateral em ${width} px`, async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "Larguras conferidas no Chromium.");
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
