@@ -382,8 +382,18 @@
 }
 
 @layer components {
-  /* Cartão de projeto: o canto superior esquerdo é cortado na inclinação da fita. */
-  .project-card {
-    clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%, 0 38px);
+  /* Mural de logos: discreto em repouso, aceso no foco ou no mouse. */
+  .logo-cell > * {
+    opacity: 0.78;
+    transition: opacity 200ms var(--ease-out-strong);
+  }
+  .logo-cell:hover > *,
+  .logo-cell:focus-visible > * {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .logo-cell > * {
+      transition: none;
+    }
   }
 }

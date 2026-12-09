@@ -40,6 +40,8 @@ export interface Project {
   tags?: ProjectTag[];
   url?: string;
   logo?: ProjectLogo;
+  /** Destaque: aparece com o texto completo. Os outros entram só no mural de logos. */
+  featured?: boolean;
 }
 
 /**
@@ -52,9 +54,11 @@ export const projects = {
   lead: "Apps usados por milhões de pessoas, sistemas enterprise e IA em produção, em fintech, varejo, saúde, logística e indústria.",
   note: "Experiência profissional de integrantes da equipe, antes ou fora da ONNE LAB. As empresas não são clientes da ONNE LAB.",
   linkLabel: "Conhecer o produto",
+  wallTitle: "Outras empresas na trajetória da equipe",
   items: [
     {
       name: "Creditas",
+      featured: true,
       segment: "Fintech de crédito",
       product: "App de uma das maiores fintechs de crédito do Brasil.",
       work: "Servidor MCP que permite a agentes de IA criar telas do app; subagentes que analisam dados no Mixpanel e investigam logs no Datadog; Design System no rebranding; feature flags e testes A/B.",
@@ -65,6 +69,7 @@ export const projects = {
     },
     {
       name: "Renner",
+      featured: true,
       segment: "Varejo de moda",
       product: "App das Lojas Renner.",
       work: "Acessibilidade para leitores de tela, evolução do Design System, CI/CD com AppCenter e 100% de cobertura em testes unitários.",
@@ -107,7 +112,7 @@ export const projects = {
       period: "2026",
       tags: ["Enterprise", "App"],
       url: "https://www.systextil.com.br",
-      logo: { src: "/experiencia/systextil.png", width: 246, height: 70, displayHeight: 30 },
+      logo: { src: "/experiencia/systextil.png", width: 246, height: 70, displayHeight: 38 },
     },
     {
       name: "Metroll",
@@ -117,7 +122,7 @@ export const projects = {
       period: "2026",
       tags: ["Web", "Enterprise"],
       url: "https://metroll.com.br",
-      logo: { src: "/experiencia/metroll.webp", width: 270, height: 71, displayHeight: 26 },
+      logo: { src: "/experiencia/metroll.webp", width: 270, height: 71, displayHeight: 30 },
     },
     {
       name: "Frete Pass",
@@ -127,10 +132,11 @@ export const projects = {
       period: "2026",
       tags: ["App", "Web"],
       url: "https://fretepass.com.br",
-      logo: { src: "/experiencia/fretepass.svg", width: 200, height: 45, displayHeight: 26 },
+      logo: { src: "/experiencia/fretepass.svg", width: 200, height: 45, displayHeight: 32 },
     },
     {
       name: "Medaclic",
+      featured: true,
       segment: "Saúde e educação",
       product: "Plataforma de formação médica continuada para profissionais de saúde em países da África.",
       work: "Idealização e desenvolvimento da plataforma e do app, com capacitação e comunicação segura.",
@@ -167,7 +173,7 @@ export const projects = {
       period: "2019 – 2020",
       tags: ["App"],
       url: "https://bkbank.com.br",
-      logo: { src: "/experiencia/bk-bank.svg", width: 167, height: 40, displayHeight: 24 },
+      logo: { src: "/experiencia/bk-bank.svg", width: 167, height: 40, displayHeight: 20 },
     },
     {
       name: "Brasil Bitcoin",

@@ -163,14 +163,19 @@ test("vitrine de projetos: todas as empresas, links oficiais e aviso de que não
     "Creditas", "Renner", "RD Saúde (Raia e Drogasil)", "Riachuelo", "Sem Parar", "Systêxtil", "Metroll", "Frete Pass",
     "Medaclic", "ExitLag", "Fido", "BK Bank", "Brasil Bitcoin", "Chamleo", "Wize Vinhos",
   ];
-  await expect(section.getByRole("heading", { level: 3 })).toHaveCount(names.length);
-  for (const name of names) await expect(section.getByRole("heading", { level: 3, name, exact: true })).toHaveCount(1);
+  for (const name of ["Creditas", "Renner", "Medaclic"]) {
+    await expect(section.getByRole("heading", { level: 3, name, exact: true })).toHaveCount(1);
+  }
+  for (const name of names) {
+    await expect(section.getByRole("img", { name, exact: true }).or(section.getByText(name, { exact: true })).first()).toBeAttached();
+  }
   await expect(section.getByRole("img")).toHaveCount(13);
   for (const img of await section.getByRole("img").all()) {
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   }
-  const external = section.getByRole("link", { name: /Conhecer o produto/ });
+  await expect(section.getByRole("link", { name: /Conhecer o produto/ })).toHaveCount(3);
+  const external = section.locator("a[target=_blank]");
   await expect(external).toHaveCount(13);
   for (const link of await external.all()) {
     await expect(link).toHaveAttribute("href", /^https:\/\//);
