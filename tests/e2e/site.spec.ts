@@ -82,20 +82,10 @@ test("a rolagem acende as paradas e abre a barra do contato", async ({ page }) =
   await expect(page.locator("[data-landing]")).toHaveAttribute("data-landed", "");
 });
 
-test("o botão de pausa para e retoma o movimento", async ({ page }) => {
-  await page.goto("/");
-  const button = page.getByRole("button", { name: "Pausar animação" });
-  await button.click();
-  await expect(page.locator("html")).toHaveAttribute("data-paused", "");
-  await page.getByRole("button", { name: "Retomar animação" }).click();
-  await expect(page.locator("html")).not.toHaveAttribute("data-paused");
-});
-
 test.describe("com movimento reduzido", () => {
   test.use({ reducedMotion: "reduce" });
-  test("tudo aparece aceso e parado, sem botão de pausa", async ({ page }) => {
+  test("tudo aparece aceso e parado", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("button", { name: "Pausar animação" })).toBeHidden();
     await expect(page.locator("[data-step]").last().locator("h3")).toHaveCSS("opacity", "1");
     await expect(page.locator(".landing-bar p")).toHaveCSS("opacity", "1");
   });

@@ -3,7 +3,6 @@ import { site } from "@/shared/config/site";
 
 import { hero } from "@/features/home/config/content";
 
-import { PauseButton } from "./pause-button";
 
 /** Primeira tela: título, uma frase, uma ação e a fita. */
 export function HeroSection() {
@@ -38,7 +37,6 @@ export function HeroSection() {
           </i>
         </div>
       </div>
-      <PauseButton />
     </div>
   );
 }

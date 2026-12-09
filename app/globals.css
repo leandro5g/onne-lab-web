@@ -168,9 +168,6 @@
     .ribbon-fold {
       animation: ribbon-fold 44s linear infinite;
     }
-    :root[data-paused] .ribbon-fold {
-      animation-play-state: paused;
-    }
   }
   @keyframes ribbon-rise {
     from {
@@ -183,16 +180,6 @@
     }
     to {
       transform: translateY(0);
-    }
-  }
-
-  /* O botão de pausa só aparece quando o JavaScript está ativo e há movimento. */
-  .pause-button {
-    display: none;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :root[data-motion] .pause-button {
-      display: inline-flex;
     }
   }
 
@@ -229,9 +216,6 @@
     .page-thread .thread-runner {
       display: inline;
       animation: thread-runner var(--runner-duration, 0s) linear infinite;
-    }
-    :root[data-paused] .page-thread .thread-runner {
-      animation-play-state: paused;
     }
   }
   @keyframes thread-runner {
