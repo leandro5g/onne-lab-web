@@ -8,7 +8,7 @@ export function ServicesSection() {
         <h2 id="servicos-titulo" className="section-title">
           {services.title}
         </h2>
-        <ul className="mt-14">
+        <ul className="mt-14 grid gap-x-10 sm:grid-cols-2">
           {services.items.map((item) => (
             <li key={item.name} className="border-t border-border pt-6.5 pb-7">
               <h3 className="text-item font-semibold">{item.name}</h3>

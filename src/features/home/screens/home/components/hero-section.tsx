@@ -16,9 +16,19 @@ export function HeroSection() {
         <p className="relative z-1 mt-6.5 max-w-[44ch] text-lead text-muted-foreground max-md:mt-4.5 max-md:text-body">
           {hero.lead}
         </p>
-        <div className="relative z-1 mt-9.5 max-md:mt-7">
+        <div className="relative z-1 mt-9.5 flex flex-wrap items-center gap-x-9 gap-y-4 max-md:mt-7">
           <ActionLink href={site.contact.whatsappUrl}>{hero.action}</ActionLink>
+          <a href="#experiencia" className="nav-link inline-flex min-h-11 items-center font-semibold">
+            {hero.secondaryAction}
+          </a>
         </div>
+        <ul aria-label="O que fazemos" className="relative z-1 mt-10 flex max-w-[44rem] flex-wrap gap-2 max-md:mt-8">
+          {hero.areas.map((area) => (
+            <li key={area} className="border border-border bg-background px-3 py-1.5 text-sm text-muted-foreground">
+              {area}
+            </li>
+          ))}
+        </ul>
         <div
           aria-hidden="true"
           className="ribbon-area max-md:relative max-md:inset-auto max-md:-mx-(--margin) max-md:mt-5 max-md:min-h-57.5 max-md:flex-1"

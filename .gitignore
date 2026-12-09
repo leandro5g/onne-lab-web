@@ -47,3 +47,4 @@ next-env.d.ts
 # documentos internos (ficam fora do repositório público)
 PRODUCT.md
 .impeccable/
+.claude/

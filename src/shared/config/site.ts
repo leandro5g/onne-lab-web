@@ -24,8 +24,9 @@ export const site = {
 } as const;
 
 export const navigation = [
+  { label: "Projetos", href: "/#experiencia" },
   { label: "Serviços", href: "/#servicos" },
-  { label: "Como trabalhamos", href: "/#como-trabalhamos" },
+  { label: "IA", href: "/#ia" },
   { label: "Empresa", href: "/#empresa" },
   { label: "Contato", href: "/#contato" },
 ] as const;

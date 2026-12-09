@@ -59,6 +59,9 @@
   --text-bar: clamp(17px, 1.6vw, 22px);
   --text-bar--line-height: 1.25;
   --text-bar--letter-spacing: -0.012em;
+  --text-highlight: clamp(40px, 4.4vw, 64px);
+  --text-highlight--line-height: 1;
+  --text-highlight--letter-spacing: -0.04em;
   --text-item: 21px;
   --text-item--letter-spacing: -0.015em;
   --text-step: 19px;
@@ -375,5 +378,12 @@
   /* Logos de terceiros em branco, sem mexer no desenho: só a cor vira a do texto. */
   .logo-mono {
     filter: brightness(0) invert(1);
+  }
+}
+
+@layer components {
+  /* Cartão de projeto: o canto superior esquerdo é cortado na inclinação da fita. */
+  .project-card {
+    clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%, 0 38px);
   }
 }

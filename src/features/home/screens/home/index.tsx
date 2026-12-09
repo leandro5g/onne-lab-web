@@ -1,13 +1,16 @@
 import { SiteFooter } from "@/shared/components/site-footer";
 import { SiteHeader } from "@/shared/components/site-header";
 
+import { AiSection } from "./components/ai-section";
 import { CompanySection } from "./components/company-section";
-import { PortfolioSection } from "./components/portfolio-section";
 import { ContactSection } from "./components/contact-section";
 import { HeroSection } from "./components/hero-section";
+import { HighlightsSection } from "./components/highlights-section";
 import { ProcessSection } from "./components/process-section";
+import { ProjectsSection } from "./components/projects-section";
 import { RibbonThread } from "./components/ribbon-thread";
 import { ServicesSection } from "./components/services-section";
+import { StackSection } from "./components/stack-section";
 
 /** Página inicial. Tudo é renderizado no build; só o fio e o botão de pausa rodam no navegador. */
 export function HomeScreen() {
@@ -21,10 +24,13 @@ export function HomeScreen() {
         <span id="inicio" aria-hidden="true" className="absolute top-0" />
         <RibbonThread />
         <HeroSection />
+        <HighlightsSection />
+        <ProjectsSection />
         <ServicesSection />
+        <AiSection />
         <ProcessSection />
+        <StackSection />
         <CompanySection />
-        <PortfolioSection />
         <ContactSection />
       </main>
       <SiteFooter />
