@@ -1,20 +1,26 @@
+import { whatsappLink } from "@/shared/config/site";
+
 import { services } from "@/features/home/config/content";
 
-/** Serviços: quatro frentes, cada uma pelo problema e pela entrega. */
+import { ArrowIcon } from "./icons";
+import { SectionHead } from "./section-head";
+import { serviceScenes } from "./service-scenes";
+
+/** Serviços: cada um mostra uma cena do software funcionando e abre o WhatsApp com a sua mensagem. */
 export function ServicesSection() {
   return (
     <section id="servicos" aria-labelledby="servicos-titulo" className="section">
-      <div className="column">
-        <h2 id="servicos-titulo" className="section-title">
-          {services.title}
-        </h2>
-        <ul className="mt-14 grid gap-x-10 sm:grid-cols-2">
+      <div className="wrap">
+        <SectionHead id="servicos-titulo" title={services.title} lead={services.lead} />
+        <ul className="services">
           {services.items.map((item) => (
-            <li key={item.name} className="border-t border-border pt-6.5 pb-7">
-              <h3 className="text-item font-semibold">{item.name}</h3>
-              <p className="mt-2 text-body text-muted-foreground">
-                {item.problem} {item.delivery}
-              </p>
+            <li key={item.id} data-reveal={2} className="service">
+              <figure data-scene aria-hidden="true">{serviceScenes[item.id]}</figure>
+              <div className="service-text">
+                <h3>{item.name}</h3>
+                <p>{item.text}</p>
+                <a href={whatsappLink(item.message)} className="arrow-link">{item.action}<ArrowIcon /></a>
+              </div>
             </li>
           ))}
         </ul>

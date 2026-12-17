@@ -49,12 +49,11 @@ pngs.forEach(([size, png], i) => {
 });
 await writeFile(resolve(root, "app/favicon.ico"), Buffer.concat([header, ...pngs.map(([, png]) => png)]));
 
-// Imagem de compartilhamento 1200 × 630: logo vertical, título e a fita no canto, como na primeira tela.
-const vertical = await svg("onne-lab_principal_vertical_fundo-escuro_v1.svg");
-await shot(`<div style="position:relative;width:1200px;height:630px;background:${BLACK};overflow:hidden;font-family:Sora;color:#f5f2f7">
-  <div style="position:absolute;left:84px;top:84px;width:200px">${vertical.replace("<svg ", '<svg width="100%" ')}</div>
-  <p style="position:absolute;left:84px;bottom:84px;width:760px;font-size:56px;font-weight:600;line-height:1.08;letter-spacing:-0.035em">Transformamos ideias em soluções digitais.</p>
-  <i style="position:absolute;top:-20%;height:140%;left:960px;width:120px;background:#6e09e6;transform:skewX(-30deg)"></i>
+// Imagem de compartilhamento 1200 × 630: logo, título e a luz roxa da primeira tela.
+const horizontal = await svg("onne-lab_horizontal_fundo-escuro_roxo-suave_v1.svg");
+await shot(`<div style="position:relative;width:1200px;height:630px;background:radial-gradient(closest-side,#463069,transparent) -380px -420px/1100px 900px no-repeat,radial-gradient(closest-side,#463069,transparent) 560px 160px/1000px 760px no-repeat,#08060e;overflow:hidden;font-family:Sora;color:#f5f3f8">
+  <div style="position:absolute;left:84px;top:76px;width:300px">${horizontal.replace("<svg ", '<svg width="100%" ')}</div>
+  <p style="position:absolute;left:84px;bottom:84px;width:900px;font-size:76px;font-weight:600;line-height:1.08;letter-spacing:-0.035em">Transformamos ideias em soluções digitais.</p>
 </div>`, 1200, 630, "app/opengraph-image.png");
 
 // Foto do fundador: recorte quadrado em WebP, 320 px (o dobro do tamanho exibido).

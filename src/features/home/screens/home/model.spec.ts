@@ -1,54 +1,30 @@
 import { describe, expect, it } from "vitest";
 
-import { buildThread, drawnUntil, litSteps, RIBBON_SLANT, threadLineX } from "./model";
+import { invalidFields, isFieldValid, leadMessage } from "./model";
 
-const box = { screenHeight: 900, left: 1200, top: -180, width: 132, height: 1260 };
-
-describe("buildThread", () => {
-  it("começa a cunha na base da primeira tela, deslocada pela inclinação da fita", () => {
-    const { wedgePath } = buildThread(box, 1440, 4000);
-    const dy = 900 - (-180 + 630);
-    const xl = 1200 - RIBBON_SLANT * dy;
-    expect(wedgePath.startsWith(`M ${xl} 899 L ${xl + 132} 899`)).toBe(true);
+describe("validação do formulário", () => {
+  it.each(["11 91234-5678", "(16) 3322-1100", "+55 11 91234-5678", "11912345678"])("aceita o telefone %s", (phone) => {
+    expect(isFieldValid("phone", phone)).toBe(true);
   });
 
-  it("desce a linha reta até o fim pedido", () => {
-    const { linePath } = buildThread(box, 1440, 4000);
-    const lineX = threadLineX(box, 1440);
-    expect(linePath).toMatch(new RegExp(`${lineX} [0-9.]+ V 4000$`));
+  it.each(["", "91234-5678", "abc", "00000000000", "123456789012345"])("recusa o telefone %j", (phone) => {
+    expect(isFieldValid("phone", phone)).toBe(false);
   });
 
-  it("põe a descida à esquerda de onde a fita encosta na base", () => {
-    const lineX = threadLineX(box, 1440);
-    const xl = 1200 - RIBBON_SLANT * (900 - 450);
-    expect(lineX).toBeLessThan(xl);
-  });
-
-  it("limita o afinamento a 300 px em telas largas", () => {
-    expect(threadLineX(box, 3000)).toBe(threadLineX(box, 1500));
+  it("aponta os campos com erro na ordem da tela", () => {
+    expect(invalidFields({ name: " ", phone: "", need: "" })).toEqual(["name", "phone"]);
+    expect(invalidFields({ name: "Ana", phone: "11 91234-5678", need: "" })).toEqual([]);
   });
 });
 
-describe("drawnUntil", () => {
-  it("desenha até 72% da altura da janela", () => {
-    expect(drawnUntil(1000, 800, false)).toBeCloseTo(1576);
+describe("mensagem do WhatsApp", () => {
+  it("leva nome, necessidade e telefone", () => {
+    expect(leadMessage({ name: " Ana ", phone: "11 91234-5678", need: "Aplicativo" })).toBe(
+      "Olá! Vim pelo site da ONNE LAB. Meu nome é Ana e quero receber um contato.\nPreciso de: Aplicativo.\nMeu WhatsApp: 11 91234-5678.",
+    );
   });
 
-  it("mostra tudo com movimento reduzido", () => {
-    expect(drawnUntil(0, 800, true)).toBe(Number.POSITIVE_INFINITY);
-  });
-});
-
-describe("litSteps", () => {
-  it("acende só as paradas já alcançadas", () => {
-    expect(litSteps([100, 200, 300], 250)).toEqual([true, true, false]);
-  });
-});
-
-describe("threadLineX", () => {
-  it("não depende do fim da linha", () => {
-    const x = threadLineX(box, 1440);
-    expect(buildThread(box, 1440, 3000).linePath).toContain(`${x} V 3000`.split(" V")[0]);
-    expect(buildThread(box, 1440, 5000).linePath).toContain(`Q ${x} `);
+  it("omite a necessidade quando nada foi escolhido", () => {
+    expect(leadMessage({ name: "Ana", phone: "11 91234-5678", need: "" })).not.toContain("Preciso de");
   });
 });

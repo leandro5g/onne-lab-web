@@ -5,28 +5,33 @@
 const whatsappNumber = "5516993983255";
 const whatsappGreeting = "Olá! Vim pelo site da ONNE LAB.";
 
+/** Link do WhatsApp com a mensagem já escrita. Cada serviço manda a sua. */
+export function whatsappLink(message: string = whatsappGreeting): string {
+  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
+
 export const site = {
   name: "ONNE LAB",
   institutionalName: "Onne Lab | Inovação Digital",
   url: "https://onne-lab.com",
-  signature: "Technology without limits.",
-  title: "ONNE LAB | Aplicativos, sistemas e inteligência artificial",
+  title: "ONNE LAB | Desenvolvimento de aplicativos e sistemas",
   description:
-    "A ONNE LAB desenvolve aplicativos, sistemas web, inteligência artificial e automações para empresas que precisam tirar um projeto do papel.",
+    "A ONNE LAB desenvolve aplicativos, sistemas sob medida e automações com inteligência artificial para empresas e startups.",
   contact: {
-    whatsappUrl: `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappGreeting)}`,
-    email: "leandromoraes.developer@gmail.com",
+    whatsappUrl: whatsappLink(),
   },
   instagram: { handle: "@onnelab.tech", url: "https://www.instagram.com/onnelab.tech/" },
-  founder: { name: "Paulo Leandro", yearsOfExperience: 10 },
-  /** Deep Black da paleta: cor do navegador e do manifest (o CSS usa o token --deep-black). */
-  themeColor: "#09050f",
+  founder: { name: "Paulo Leandro" },
+  /** Aparece no rodapé quando estiver preenchido. */
+  cnpj: undefined as string | undefined,
+  /** Fundo escuro do site: cor do navegador e do manifest (o CSS usa o token --background). */
+  themeColor: "#08060e",
 } as const;
 
 export const navigation = [
-  { label: "Projetos", href: "/#experiencia" },
   { label: "Serviços", href: "/#servicos" },
-  { label: "IA", href: "/#ia" },
-  { label: "Empresa", href: "/#empresa" },
+  { label: "Experiência", href: "/#experiencia" },
+  { label: "Como trabalhamos", href: "/#como-trabalhamos" },
+  { label: "Nossa história", href: "/#empresa" },
   { label: "Contato", href: "/#contato" },
 ] as const;

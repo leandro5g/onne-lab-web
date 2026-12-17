@@ -23,18 +23,28 @@ test("a página inicial abre sem erro de console nem violação de CSP", async (
 
 test("as seções e os contatos estão no lugar", async ({ page }) => {
   await page.goto("/");
-  for (const id of ["experiencia", "servicos", "ia", "como-trabalhamos", "tecnologias", "empresa", "contato", "menu"]) {
+  for (const id of ["servicos", "experiencia", "como-trabalhamos", "empresa", "duvidas", "contato", "menu"]) {
     await expect(page.locator(`#${id}`)).toHaveCount(1);
   }
   const whatsapp = page.getByRole("link", { name: "Conversar no WhatsApp" });
   await expect(whatsapp).toHaveCount(2);
   for (const link of await whatsapp.all()) await expect(link).toHaveAttribute("href", WHATSAPP);
-  await expect(page.getByRole("link", { name: "leandromoraes.developer@gmail.com" }).first()).toHaveAttribute(
-    "href",
-    "mailto:leandromoraes.developer@gmail.com",
-  );
   await expect(page.getByRole("link", { name: /Instagram/ })).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(page.locator("ol li")).toHaveCount(5);
+  await expect(page.locator("#como-trabalhamos ol li")).toHaveCount(4);
+  await expect(page.locator("#empresa .chapter")).toHaveCount(4);
+  // cada serviço abre o WhatsApp com a sua própria mensagem
+  for (const [name, text] of [
+    ["Falar sobre um aplicativo", "Quero criar um aplicativo"],
+    ["Falar sobre um sistema", "Quero desenvolver um sistema"],
+    ["Falar sobre automação", "Quero automatizar"],
+    ["Falar sobre alocação", "Preciso de desenvolvedores"],
+    ["Falar com o Paulo", "Olá, Paulo!"],
+  ]) {
+    const href = await page.getByRole("link", { name }).getAttribute("href");
+    expect(href).toMatch(WHATSAPP);
+    expect(decodeURIComponent(href ?? "")).toContain(text);
+  }
+  await expect(page.locator("#duvidas details")).toHaveCount(4);
 });
 
 test("o link para pular ao conteúdo é o primeiro foco do teclado", async ({ page, browserName }) => {
@@ -55,39 +65,68 @@ test("pular ao conteúdo leva direto ao botão principal, sem passar pelo menu",
   await expect(page.locator("main header")).toHaveCount(0);
 });
 
-test("o fio termina na barra do contato depois de redimensionar a janela", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium", "Geometria conferida no Chromium.");
-  await page.setViewportSize({ width: 1920, height: 1000 });
+test("o formulário aponta o que falta e depois abre o WhatsApp com os dados", async ({ page }) => {
+  await page.route("https://wa.me/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>WhatsApp</title>" }));
   await page.goto("/");
-  for (const width of [1200, 1500, 1150]) {
-    await page.setViewportSize({ width, height: 1000 });
-    await page.waitForTimeout(400);
-    const gap = await page.evaluate(() => {
-      const d = document.querySelector("[data-line]")!.getAttribute("d")!;
-      const end = Number(d.split(" V ")[1]);
-      const bar = document.querySelector("[data-landing]")!.getBoundingClientRect().top + scrollY;
-      return Math.abs(end - bar);
-    });
-    expect(gap, `largura ${width}`).toBeLessThanOrEqual(2);
-  }
+  const form = page.getByRole("form", { name: "Prefere que a gente chame?" });
+  const send = form.getByRole("button", { name: "Quero receber um contato" });
+  await send.click();
+  await expect(form.getByLabel("Nome")).toBeFocused();
+  await expect(form.getByText("Escreva o seu nome.")).toBeVisible();
+  await expect(form.getByText("Escreva o número com DDD", { exact: false })).toBeVisible();
+
+  await form.getByLabel("Nome").fill("Ana");
+  await expect(form.getByText("Escreva o seu nome.")).toHaveCount(0);
+  await form.getByLabel("WhatsApp com DDD").fill("11 91234-5678");
+  await form.getByLabel("O que você precisa?").selectOption("Aplicativo");
+  await send.click();
+  await page.waitForURL(WHATSAPP);
+  const text = new URL(page.url()).searchParams.get("text");
+  expect(text).toContain("Meu nome é Ana");
+  expect(text).toContain("Preciso de: Aplicativo.");
+  expect(text).toContain("11 91234-5678");
 });
 
-test("a rolagem acende as paradas e abre a barra do contato", async ({ page }) => {
+for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
+  test(`movimento: rolando até o fim, nada fica escondido em ${viewport.width} px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "");
+    expect(await page.locator('[data-state="wait"]').count()).toBeGreaterThan(10);
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) {
+        scrollTo({ top: y, behavior: "instant" });
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }
+    });
+    await expect(page.locator('[data-state="wait"]')).toHaveCount(0);
+    await expect.poll(() => page.locator("[data-reveal]").evaluateAll((list) => list.every((el) => getComputedStyle(el).opacity === "1"))).toBe(true);
+  });
+}
+
+test("o botão fixo do celular sai da frente do formulário", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const steps = page.locator("[data-step]");
-  await expect(steps.first()).not.toHaveAttribute("data-lit");
-  await page.locator("#contato").scrollIntoViewIfNeeded();
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-  await expect(steps.last()).toHaveAttribute("data-lit", "");
-  await expect(page.locator("[data-landing]")).toHaveAttribute("data-landed", "");
+  await page.locator("#como-trabalhamos").scrollIntoViewIfNeeded();
+  await expect(page.locator("[data-fixed-action]")).toBeVisible();
+  await page.getByLabel("WhatsApp com DDD").scrollIntoViewIfNeeded();
+  await expect(page.locator("[data-fixed-action]")).toBeHidden();
 });
 
 test.describe("com movimento reduzido", () => {
   test.use({ reducedMotion: "reduce" });
-  test("tudo aparece aceso e parado", async ({ page }) => {
+  test("a página aparece inteira e parada", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("[data-step]").last().locator("h3")).toHaveCSS("opacity", "1");
-    await expect(page.locator(".landing-bar p")).toHaveCSS("opacity", "1");
+    await page.getByLabel("Nome").fill("Ana"); // espera a página ficar interativa
+    await expect(page.locator("html")).not.toHaveAttribute("data-motion", "");
+    await expect(page.locator("[data-state]")).toHaveCount(0);
+    expect(await page.evaluate(() => document.getAnimations().filter((item) => item.timeline === document.timeline).length)).toBe(0);
+  });
+  test("o botão fixo do celular aparece sem depender da rolagem", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Chamar no WhatsApp" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Chamar no WhatsApp" })).toHaveAttribute("href", WHATSAPP);
   });
 });
 
@@ -95,9 +134,10 @@ test.describe("sem JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("todo o conteúdo e os links continuam lá", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(7);
-    await expect(page.locator(".landing-bar p")).toBeVisible();
-    await expect(page.locator("[data-step]").first().locator("h3")).toHaveCSS("opacity", "1");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(6);
+    await expect(page.locator("#contato h2")).toBeVisible();
+    await expect(page.locator("#como-trabalhamos ol li")).toHaveCount(4);
+    for (const block of await page.locator("[data-reveal]").all()) await expect(block).toHaveCSS("opacity", "1");
     await expect(page.getByRole("link", { name: "Conversar no WhatsApp" }).first()).toHaveAttribute("href", WHATSAPP);
   });
 });
@@ -134,7 +174,7 @@ test("arquivos de SEO e compartilhamento", async ({ request, page }) => {
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /opengraph-image\.png/);
 });
 
-for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
+for (const width of [320, 375, 390, 721, 768, 961, 1024, 1440, 1920]) {
   test(`sem estouro lateral em ${width} px`, async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", "Larguras conferidas no Chromium.");
     await page.setViewportSize({ width, height: 900 });
@@ -144,33 +184,34 @@ for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
   });
 }
 
-test("vitrine de projetos: todas as empresas, links oficiais e aviso de que não são clientes", async ({ page }) => {
+test("o menu leva a seções que existem", async ({ page }) => {
+  await page.goto("/");
+  const links = page.getByRole("navigation", { name: "Rodapé" }).getByRole("link");
+  await expect(links).toHaveCount(5);
+  for (const link of await links.all()) {
+    const id = (await link.getAttribute("href"))?.split("#")[1];
+    await expect(page.locator(`section#${id}`)).toHaveCount(1);
+  }
+});
+
+test("empresas: logos, links oficiais e aviso de que não são clientes", async ({ page }) => {
   await page.goto("/");
   const section = page.locator("#experiencia");
-  await expect(section.getByRole("heading", { level: 2 })).toHaveText("O que nossa equipe já construiu.");
+  await expect(section.getByRole("heading", { level: 2 })).toHaveText("Empresas em que nossa equipe já trabalhou");
   await expect(section).toContainText("As empresas não são clientes da ONNE LAB.");
-  const names = [
-    "Creditas", "Renner", "RD Saúde (Raia e Drogasil)", "Riachuelo", "Sem Parar", "Systêxtil", "Metroll", "Frete Pass",
-    "Medaclic", "ExitLag", "Fido", "BK Bank", "Brasil Bitcoin", "Chamleo", "Wize Vinhos",
-  ];
-  for (const name of ["Creditas", "Renner", "Medaclic"]) {
-    await expect(section.getByRole("heading", { level: 3, name, exact: true })).toHaveCount(1);
-  }
-  for (const name of names) {
-    await expect(section.getByRole("img", { name, exact: true }).or(section.getByText(name, { exact: true })).first()).toBeAttached();
-  }
-  await expect(section.getByRole("img")).toHaveCount(13);
+  const names = ["Creditas", "Renner", "RD Saúde (Raia e Drogasil)", "Medaclic", "ExitLag", "Frete Pass", "Systêxtil", "Metroll", "Fido", "BK Bank"];
+  for (const name of names) await expect(section.getByRole("img", { name, exact: true })).toHaveCount(1);
+  await expect(section.getByRole("img")).toHaveCount(names.length);
   for (const img of await section.getByRole("img").all()) {
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   }
-  await expect(section.getByRole("link", { name: /Conhecer o produto/ })).toHaveCount(3);
   const external = section.locator("a[target=_blank]");
-  await expect(external).toHaveCount(13);
+  await expect(external).toHaveCount(names.length);
   for (const link of await external.all()) {
     await expect(link).toHaveAttribute("href", /^https:\/\//);
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   }
-  // Sem contratação direta ainda: nada é chamado de cliente da ONNE LAB.
-  await expect(page.getByRole("heading", { name: "Clientes ONNE LAB" })).toHaveCount(0);
+  // Nada é chamado de cliente.
+  await expect(page.getByRole("heading", { name: /clientes/i })).toHaveCount(0);
 });

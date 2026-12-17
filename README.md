@@ -18,7 +18,7 @@ npm start          # serve out/ com os mesmos cabeçalhos do vercel.json
 ```bash
 npm run lint
 npm run typecheck
-npm test           # testes unitários (geometria do fio)
+npm test           # testes unitários (formulário e botão)
 npm run build && npm run test:e2e   # Chromium, Firefox, WebKit e celular
 ```
 
@@ -30,7 +30,7 @@ src/shared/config/site.ts contatos, links e dados públicos (edite aqui)
 src/shared/components/    topo, rodapé e o primitivo de botão (ui/action-link)
 src/features/home/
   config/content.ts       textos da página inicial
-  screens/home/           seções; model.ts (geometria pura) e use-ribbon-thread.ts (animação do fio)
+  screens/home/           seções; home.css (estilos e movimento), model.ts (formulário) e use-home-motion.ts
 public/marca/             SVGs aprovados da logo, sem alteração
 scripts/csp.mjs           escreve a CSP com hashes depois do build
 scripts/generate-images.mjs gera ícones, imagem de compartilhamento e foto a partir dos SVGs
@@ -40,12 +40,13 @@ vercel.json               cabeçalhos de segurança
 ## Editar conteúdo
 
 - Contatos, Instagram e dados do fundador: `src/shared/config/site.ts`.
-- Títulos, serviços e etapas: `src/features/home/config/content.ts`.
+- Títulos, serviços, etapas, história e perguntas: `src/features/home/config/content.ts`.
 - Depois de trocar a logo ou a foto: `npm run assets -- <caminho da foto original>`.
 
 ## Segurança
 
-- A página é estática; não há formulário, cookies, analytics nem chamadas a terceiros.
+- A página é estática; não há cookies, analytics nem chamadas a terceiros.
+- O formulário de contato não guarda nem envia dados: ele monta a mensagem e abre o WhatsApp. Para receber os contatos por outro canal, é preciso definir o destino e liberar o endereço em `connect-src` (`scripts/csp.mjs`).
 - A CSP fica em dois lugares: uma `<meta>` por página, com o hash de cada script e estilo inline (gerada por `scripts/csp.mjs`), e o cabeçalho do `vercel.json`, com as diretivas que só valem em cabeçalho (`frame-ancestors`).
 - Nenhuma regra usa `unsafe-inline` ou `unsafe-eval` em scripts.
 
